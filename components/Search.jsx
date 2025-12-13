@@ -1,7 +1,30 @@
+"use client"
+
 import Image from "next/image"
 import Link from "next/link"
+import useDebounce from "@/hooks/useDebounce"
+import { useState } from "react"
 
-export default function Search() {
+export default function Search({ docs }) {
+  const [searchResults, setSearchResults] = useState([])
+  const [keyword, setKeyword] = useState("")
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value
+    setKeyword(value)
+
+    doSearch(value)
+  }
+
+  const doSearch = useDebounce((value) => {
+    const trimmedValue = value.trim().toLowerCase()
+    const found = docs.filter((doc) =>
+      doc.title.toLowerCase().includes(trimmedValue)
+    )
+
+    setSearchResults(found)
+  }, 500)
+
   return (
     <div className="relative hidden lg:block lg:max-w-md lg:flex-auto">
       <button
@@ -18,41 +41,36 @@ export default function Search() {
         <input
           type="text"
           placeholder="Search..."
+          value={keyword}
           className="flex-1 focus:border-none focus:outline-none"
+          onChange={handleSearchChange}
         />
         <kbd className="ml-auto w-auto text-2xs text-zinc-400 dark:text-zinc-500">
           <kbd className="font-sans">Ctrl </kbd>
           <kbd className="font-sans">K</kbd>
         </kbd>
       </button>
-      {/* <div className="absolute left-0 top-12 z-[999] w-full rounded-md bg-white p-4 shadow">
-        <p className="!text-lg">
-          Showing results for
-          <span className="font-semibold">"keyword":</span>
-        </p>
-        <ul role="list" className="divide-y divide-gray-100 [&>*]:py-2">
-          <li className="">
-            <Link className="transition-all hover:text-emerald-600" href="#">
-              How to create a new component in Vue.js
-            </Link>
-          </li>
-          <li className="">
-            <Link className="transition-all hover:text-emerald-600" href="#">
-              How to create a new component in React.js
-            </Link>
-          </li>
-          <li className="">
-            <Link className="transition-all hover:text-emerald-600" href="#">
-              Next.js Routing
-            </Link>
-          </li>
-          <li className="">
-            <Link className="transition-all hover:text-emerald-600" href="#">
-              SSR - What is it?
-            </Link>
-          </li>
-        </ul>
-      </div> */}
+      {keyword && keyword.trim().length > 0 && (
+        <div className="absolute left-0 top-12 z-[999] w-full rounded-md bg-white p-4 shadow">
+          <p className="!text-lg">
+            Showing results for
+            <span className="font-semibold">"{keyword}":</span>
+          </p>
+          <ul role="list" className="divide-y divide-gray-100 [&>*]:py-2">
+            {searchResults.map((doc, index) => (
+              <li key={index} className="">
+                <Link
+                  className="transition-all hover:text-emerald-600"
+                  href={`/docs/${doc.id}`}
+                  onClick={() => setKeyword("")}
+                >
+                  {doc.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

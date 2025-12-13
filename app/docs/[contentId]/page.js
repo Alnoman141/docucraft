@@ -1,9 +1,7 @@
-export default async function ContentPage({ params }) {
-  const { contentId } = await params;
+import ContentDisplayComponent from "@/components/ContentDisplayComponent"
 
-  return (
-    <div>
-      {contentId}
-    </div>
-  );
+export default async function ContentPage({ params }) {
+  const { contentId } = await params
+
+  return <ContentDisplayComponent id={contentId} />
 }
